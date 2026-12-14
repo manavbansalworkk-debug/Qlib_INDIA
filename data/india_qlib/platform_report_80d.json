@@ -1,0 +1,19 @@
+{
+  "files": 80,
+  "first": "nse_20260817.csv",
+  "last": "nse_20261211.csv",
+  "sample_rows": 168253,
+  "report": {
+    "days": 33,
+    "ic": 0.0188,
+    "ic_days": 29,
+    "mean_names": 50.0,
+    "mean_dropped": 4.85,
+    "gross_wealth": 1.0464,
+    "net_wealth": 1.0301,
+    "mean_cost_bps": 4.8,
+    "blocked_buys": 3574,
+    "blocked_sells": 47
+  },
+  "note": "Paper path on saved prints. Not an order and not a forecast."
+}

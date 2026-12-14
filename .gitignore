@@ -2,3 +2,4 @@ __pycache__/
 *.py[cod]
 .DS_Store
 data/india_qlib/raw/
+data/india_qlib/_residual_cache_5y.pkl

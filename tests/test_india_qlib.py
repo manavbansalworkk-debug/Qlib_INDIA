@@ -37,6 +37,31 @@ def _walk(symbol: str, start: float, days: int = 30) -> pd.DataFrame:
 
 
 class IndiaQlibTests(unittest.TestCase):
+    def test_old_nse_header_maps_onto_the_same_panel(self):
+        raw = pd.DataFrame(
+            [
+                {
+                    "SYMBOL": "AAA",
+                    "SERIES": "EQ",
+                    "OPEN": 10,
+                    "HIGH": 11,
+                    "LOW": 9,
+                    "CLOSE": 10.5,
+                    "LAST": 10.5,
+                    "PREVCLOSE": 10,
+                    "TOTTRDQTY": 1000,
+                    "TOTTRDVAL": 2_000_000,
+                    "TIMESTAMP": "03-JAN-2022",
+                    "ISIN": "INE000000000",
+                }
+            ]
+        )
+        panel = from_bhav(raw, "NSE")
+        self.assertEqual(panel.loc[0, "symbol"], "AAA")
+        self.assertEqual(panel.loc[0, "series"], "EQ")
+        self.assertEqual(str(panel.loc[0, "date"].date()), "2022-01-03")
+        self.assertTrue(bool(liquid_mask(panel).iloc[0]))
+
     def test_bhav_keeps_stocks_and_drops_a_blank_close(self):
         raw = _walk("AAA", 100)
         raw.loc[0, "ClsPric"] = 0

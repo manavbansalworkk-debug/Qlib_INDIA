@@ -28,7 +28,8 @@ from india_qlib.limits import circuit_flags
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "india_qlib" / "raw"
 OUT = ROOT / "data" / "india_qlib"
-START = date(2026, 7, 1)
+# Five years back from the last complete cash session, 11 Dec 2026.
+START = date(2021, 12, 14)
 END = date(2026, 12, 11)
 HORIZON = 5
 MIN_PRICE = 10.0
@@ -40,6 +41,11 @@ SOURCES = {
     "nse": "https://nsearchives.nseindia.com/content/cm/BhavCopy_NSE_CM_0_0_0_{ymd}_F_0000.csv.zip",
     "bse": "https://www.bseindia.com/download/BhavCopy/Equity/BhavCopy_BSE_CM_0_0_0_{ymd}_F_0000.csv",
 }
+# UDiFF files begin in 2024. Earlier NSE sessions use the older cash bhavcopy.
+OLD_NSE = (
+    "https://nsearchives.nseindia.com/content/historical/EQUITIES/"
+    "{year}/{mon}/cm{dd}{mon}{year}bhav.csv.zip"
+)
 
 
 def weekdays(start: date, end: date) -> list[date]:
@@ -63,24 +69,36 @@ def _csv_bytes(payload: bytes) -> bytes | None:
         with zipfile.ZipFile(io.BytesIO(payload)) as archive:
             name = archive.namelist()[0]
             payload = archive.read(name)
-    if not payload.startswith(b"TradDt"):
-        return None
-    return payload
+    head = payload.lstrip()
+    if head.startswith(b"TradDt") or head.startswith(b"SYMBOL"):
+        return head
+    return None
+
+
+def _urls(venue: str, day: date) -> list[str]:
+    ymd = f"{day:%Y%m%d}"
+    urls = [SOURCES[venue].format(ymd=ymd)]
+    if venue == "nse":
+        mon = day.strftime("%b").upper()
+        urls.append(OLD_NSE.format(year=f"{day:%Y}", mon=mon, dd=f"{day:%d}"))
+    return urls
 
 
 def download_one(venue: str, day: date) -> str:
     path = RAW / f"{venue}_{day:%Y%m%d}.csv"
-    if path.exists() and path.read_bytes()[:6] == b"TradDt":
-        return "cached"
-    url = SOURCES[venue].format(ymd=f"{day:%Y%m%d}")
-    try:
-        payload = _csv_bytes(_fetch(url))
-    except Exception:
-        return "missing"
-    if payload is None:
-        return "missing"
-    path.write_bytes(payload)
-    return "downloaded"
+    if path.exists():
+        head = path.read_bytes()[:12].lstrip()
+        if head.startswith(b"TradDt") or head.startswith(b"SYMBOL"):
+            return "cached"
+    for url in _urls(venue, day):
+        try:
+            payload = _csv_bytes(_fetch(url))
+        except Exception:
+            payload = None
+        if payload is not None:
+            path.write_bytes(payload)
+            return "downloaded"
+    return "missing"
 
 
 def download_all() -> dict[str, int]:
@@ -89,8 +107,13 @@ def download_all() -> dict[str, int]:
     jobs = [(venue, day) for day in weekdays(START, END) for venue in ("nse", "bse")]
     with ThreadPoolExecutor(max_workers=6) as pool:
         futures = [pool.submit(download_one, venue, day) for venue, day in jobs]
+        done = 0
         for future in as_completed(futures):
             counts[future.result()] += 1
+            done += 1
+            if done % 250 == 0:
+                print(f"downloads {done}/{len(futures)} {counts}", flush=True)
+    print(f"downloads done {counts}", flush=True)
     return counts
 
 

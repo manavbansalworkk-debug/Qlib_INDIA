@@ -47,3 +47,22 @@ def entry_buy_blocked(panel: pd.DataFrame) -> pd.Series:
     entry = flag.groupby([bars["venue"], bars["symbol"]], sort=False).shift(-1)
     entry.name = "entry_buy_blocked"
     return entry.reindex(panel.index)
+
+
+def open_sell_blocked(panel: pd.DataFrame) -> pd.Series:
+    """True when the open itself is the lower circuit, so a sale at the open is not a chosen fill."""
+    gap = panel["open"] / panel["prev_close"] - 1
+    tick = (panel["open"] * 0.002).clip(lower=0.01)
+    opened_at_low = (panel["open"] - panel["low"]).le(tick)
+    blocked = _near_band(gap) & gap.lt(0) & opened_at_low
+    blocked.name = "open_sell_blocked"
+    return blocked
+
+
+def entry_sell_blocked(panel: pd.DataFrame) -> pd.Series:
+    """The next session's lower open-pin, aligned to the signal row."""
+    bars = panel.sort_values(["venue", "symbol", "date"])
+    flag = open_sell_blocked(bars)
+    entry = flag.groupby([bars["venue"], bars["symbol"]], sort=False).shift(-1)
+    entry.name = "entry_sell_blocked"
+    return entry.reindex(panel.index)

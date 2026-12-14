@@ -16,4 +16,20 @@ PYTHONPATH=. python scripts/run_residual_book.py
 
 Raw bhavcopies live in `data/india_qlib/raw/` and are not part of git. The scored tables next to that folder are.
 
-The saved window is 1 Jul 2026 through 11 Dec 2026. Residual ROC5 still ranks next-week returns after a size adjustment. The long-only book replaces most names each rebalance, and the delivery-cost estimate is larger than the gross excess.
+The saved five-year window is 14 Dec 2021 through 11 Dec 2026. Residual ROC5 still ranks later returns after a size adjustment. The old long-only book replaces most names each rebalance, and the delivery-cost estimate is larger than a typical hold.
+
+## Platform
+
+The package also runs a Qlib-shaped paper loop on Indian cash:
+
+- `build_dataset` adds the Alpha158-style features, the next-open label, and the next-open circuit pins.
+- `walk_forward_scores` fits a linear score only on labels whose exit is already known.
+- `topk_dropout` holds a fixed number of names and replaces at most a few. The default is 50 names and 5 replacements.
+- `run_backtest` fills at the next open, refuses a pinned buy or sale, and charges delivery costs.
+- `run_workflow` returns the rank correlation and the compounded paper wealth.
+
+```bash
+PYTHONPATH=. python scripts/run_platform.py
+```
+
+That command reads the last 80 saved NSE sessions. It does not download, and it does not place an order. Pass `--start` and `--end` as `YYYYMMDD` for another saved window. The neural-net zoo, China data, and live trading stay out.

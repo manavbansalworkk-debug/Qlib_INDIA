@@ -10,6 +10,7 @@ from india_qlib.factors import alpha_features
 from india_qlib.ic import daily_spearman
 from india_qlib.labels import forward_open_return
 from india_qlib.limits import circuit_flags
+from india_qlib.workflow import run_workflow
 
 __all__ = [
     "alpha_features",
@@ -19,4 +20,5 @@ __all__ = [
     "forward_open_return",
     "from_bhav",
     "liquid_mask",
+    "run_workflow",
 ]

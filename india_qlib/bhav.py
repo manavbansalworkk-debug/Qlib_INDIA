@@ -21,6 +21,17 @@ _BHAV = {
     "TtlTrfVal": "value",
     "ISIN": "isin",
     "FinInstrmTp": "instrument_type",
+    # NSE cash files before the UDiFF layout.
+    "TIMESTAMP": "date",
+    "SYMBOL": "symbol",
+    "SERIES": "series",
+    "OPEN": "open",
+    "HIGH": "high",
+    "LOW": "low",
+    "CLOSE": "close",
+    "PREVCLOSE": "prev_close",
+    "TOTTRDQTY": "volume",
+    "TOTTRDVAL": "value",
 }
 
 _REQUIRED = ("date", "symbol", "open", "high", "low", "close", "prev_close", "volume", "value")
@@ -31,6 +42,8 @@ def from_bhav(frame: pd.DataFrame, venue: str) -> pd.DataFrame:
     venue = venue.upper()
     if venue not in {"NSE", "BSE"}:
         raise ValueError("venue must be NSE or BSE")
+    frame = frame.copy()
+    frame.columns = [str(column).strip() for column in frame.columns]
     renamed = frame.rename(columns={k: v for k, v in _BHAV.items() if k in frame.columns})
     missing = [col for col in _REQUIRED if col not in renamed.columns]
     if missing:

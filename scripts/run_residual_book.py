@@ -33,6 +33,8 @@ from india_qlib.rmt import (
 
 OUT = ROOT / "data" / "india_qlib"
 DESIGN_END = pd.Timestamp("2026-10-31")
+# ROC5 was chosen after looking at July–December 2026. Those holds are not a fresh forward test.
+SEEN_FROM = pd.Timestamp("2026-07-01")
 STEP = 5
 
 
@@ -125,22 +127,86 @@ def _rmt(panel: pd.DataFrame, sample: pd.DataFrame) -> dict:
     return kept
 
 
+def _walk_forward(path: pd.DataFrame, round_trip_bps: float) -> pd.DataFrame:
+    """Each row is one five-session hold. The rank uses only that day's cross-section.
+
+    This is the walk-forward record: guess the next hold, write down what happened, move on.
+    """
+    held = held_every(path, STEP)
+    held = held[held["venue"].eq("NSE")].sort_values("date")
+    wealth = 1.0
+    rows = []
+    for _, row in held.iterrows():
+        replaced = 0.0 if pd.isna(row["replaced"]) else float(row["replaced"])
+        net = float(row["excess"]) - replaced * round_trip_bps / 1e4
+        wealth *= 1.0 + net
+        day = pd.Timestamp(row["date"])
+        rows.append(
+            {
+                "date": str(day.date()),
+                "year": int(day.year),
+                "slice": "already_used_to_choose_ROC5" if day >= SEEN_FROM else "not_used_to_choose",
+                "gross_bps": round(float(row["excess"]) * 1e4, 1),
+                "names_replaced": round(replaced, 3),
+                "net_bps": round(net * 1e4, 1),
+                "wealth": round(wealth, 4),
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def _year_table(walk: pd.DataFrame) -> list[dict]:
+    rows = []
+    for key, group in walk.groupby(["year", "slice"], sort=True):
+        year, slice_name = key
+        multiple = 1.0
+        for net_bps in group["net_bps"]:
+            multiple *= 1.0 + float(net_bps) / 1e4
+        rows.append(
+            {
+                "year": int(year),
+                "slice": slice_name,
+                "holds": int(len(group)),
+                "gross_bps": round(float(group["gross_bps"].mean()), 1),
+                "net_bps": round(float(group["net_bps"].mean()), 1),
+                "holds_that_made_money": round(float((group["net_bps"] > 0).mean()), 3),
+                "wealth_multiple": round(multiple, 4),
+            }
+        )
+    return rows
+
+
 def main() -> None:
     module = _loader()
-    cache = OUT / "_residual_cache.pkl"
+    print("fetching five years of cash bhavcopies", flush=True)
+    downloads = module.download_all()
+    cache = OUT / "_residual_cache_5y.pkl"
+    panel = None
     if cache.exists():
+        print("loading the saved five-year panel", flush=True)
         stored = pd.read_pickle(cache)
-        panel, sample, quality, sample_meta = stored["panel"], stored["sample"], stored["quality"], stored["sample_meta"]
-    else:
+        quality = stored["quality"]
+        if str(quality.get("first_date", "")).startswith("2021"):
+            panel = stored["panel"]
+            sample = stored["sample"][["date", "venue", "symbol", "value", "ROC5", "label"]]
+            sample_meta = stored["sample_meta"]
+        del stored
+    if panel is None:
         panel, quality = module.load_panel()
         sample, sample_meta = module.research_frame(panel)
         pd.to_pickle(
             {"panel": panel, "sample": sample, "quality": quality, "sample_meta": sample_meta},
             cache,
         )
-    sample = sample.copy()
+        sample = sample[["date", "venue", "symbol", "value", "ROC5", "label"]]
+    print(
+        f"panel {len(panel)} rows, sample {len(sample)} rows, {quality['first_date']} to {quality['last_date']}",
+        flush=True,
+    )
+    print("removing the size effect, one day at a time", flush=True)
     sample["log_value"] = np.log(sample["value"].where(sample["value"].gt(0)))
     sample = sample.join(cross_section_residuals(sample, ["ROC5", "label"], "log_value"))
+    print("marking opens that were already locked", flush=True)
     sample = sample.join(entry_buy_blocked(panel).rename("entry_buy_blocked"))
     tradable = sample["ROC5_resid"].notna() & sample["label"].notna() & ~sample["entry_buy_blocked"].fillna(True)
     pins_in = sample["ROC5_resid"].notna() & sample["label"].notna()
@@ -162,14 +228,33 @@ def main() -> None:
     for name, path in books.items():
         for row in _book_summary(path, round_trip):
             book_rows.append({"book": name, **row})
+    print("shared-move check on the liquid names", flush=True)
     rmt = _rmt(panel, sample)
+    del panel
+    walk = _walk_forward(books["pins_out_raw_return"], round_trip)
+    walk.to_csv(OUT / "walk_forward.csv", index=False)
+    years = _year_table(walk)
+    unseen = walk[walk["slice"].eq("not_used_to_choose")]
+    seen = walk[walk["slice"].eq("already_used_to_choose_ROC5")]
     ic_table = pd.DataFrame(ic_rows)
     book_table = pd.DataFrame(book_rows)
     ic_table.to_csv(OUT / "residual_ic.csv", index=False)
     book_table.to_csv(OUT / "long_only_book.csv", index=False)
     payload = {
         "ran_at": datetime.now().astimezone().isoformat(timespec="seconds"),
-        "hypothesis": "NSE EQ residual ROC5, long-only top quintile. Design is through 2026-10-31.",
+        "hypothesis": "NSE EQ residual ROC5, long-only top quintile, walked forward one hold at a time.",
+        "downloads": downloads,
+        "forward_test": {
+            "method": "Each hold is ranked from that day's cross-section only, then the next five sessions are recorded. July 2026 onward was already used to choose ROC5.",
+            "video": "Lewis Jackson, I Re-Created A Quant Trading Strategy With Claude Code, walk-forward chapter. The Markov bull/bear labels are not this test.",
+            "years": years,
+            "unseen_holds": int(len(unseen)),
+            "unseen_mean_net_bps": None if unseen.empty else round(float(unseen["net_bps"].mean()), 1),
+            "unseen_wealth": None if unseen.empty else round(float(unseen["wealth"].iloc[-1]), 4),
+            "seen_holds": int(len(seen)),
+            "seen_mean_net_bps": None if seen.empty else round(float(seen["net_bps"].mean()), 1),
+            "final_wealth": None if walk.empty else round(float(walk["wealth"].iloc[-1]), 4),
+        },
         "trials_precommitted": 1,
         "bse": "replication, not a second search",
         "round_trip_bps": round(round_trip, 1),
@@ -184,6 +269,8 @@ def main() -> None:
     (OUT / "residual_book.json").write_text(json.dumps(payload, indent=2))
     print(ic_table.to_string(index=False))
     print(book_table.to_string(index=False))
+    print(pd.DataFrame(years).to_string(index=False))
+    print(json.dumps(payload["forward_test"], indent=2))
     print(json.dumps(rmt, indent=2))
 
 
