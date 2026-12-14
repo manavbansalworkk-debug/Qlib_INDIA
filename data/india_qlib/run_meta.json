@@ -1,0 +1,51 @@
+{
+  "ran_at": "2026-12-14T14:44:27+05:30",
+  "sources": {
+    "nse": "https://nsearchives.nseindia.com/content/cm/BhavCopy_NSE_CM_0_0_0_{ymd}_F_0000.csv.zip",
+    "bse": "https://www.bseindia.com/download/BhavCopy/Equity/BhavCopy_BSE_CM_0_0_0_{ymd}_F_0000.csv"
+  },
+  "window": {
+    "start": "2026-07-01",
+    "end": "2026-12-11"
+  },
+  "downloads": {
+    "cached": 226,
+    "downloaded": 0,
+    "missing": 10
+  },
+  "quality": {
+    "rows_loaded": 977800,
+    "duplicate_rows_dropped": 229,
+    "ohlc_rows_dropped": 2,
+    "bad_files": [],
+    "sessions": 113,
+    "first_date": "2026-07-01",
+    "last_date": "2026-12-11",
+    "symbols_with_two_isins": 81
+  },
+  "sample": {
+    "corporate_or_bad_prints": 364,
+    "rows_in_ic_sample": 396671,
+    "price_floor_inr": 10.0,
+    "value_floor_inr": 1000000.0,
+    "horizon_sessions": 5,
+    "entry": "next session open",
+    "exit": "open 5 sessions after entry",
+    "adjustment": "none; exchange print"
+  },
+  "circuits_in_sample": {
+    "buy_blocked_rows": 4108,
+    "sell_blocked_rows": 3868,
+    "ic_rows": 396671
+  },
+  "delivery_round_trip_per_lakh": {
+    "stt": 200.0,
+    "stamp": 15.0,
+    "exchange": 7.0,
+    "slippage": 200.0,
+    "brokerage": 0.0,
+    "total": 422.0,
+    "round_trip_bps": 42.2
+  },
+  "note": "STT, stamp and exchange figures are a cash-delivery estimate, not a live statutory card."
+}

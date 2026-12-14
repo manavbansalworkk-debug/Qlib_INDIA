@@ -1,0 +1,179 @@
+{
+  "ran_at": "2026-12-14T15:17:27+05:30",
+  "hypothesis": "NSE EQ residual ROC5, long-only top quintile. Design is through 2026-10-31.",
+  "trials_precommitted": 1,
+  "bse": "replication, not a second search",
+  "round_trip_bps": 42.2,
+  "hold_sessions": 5,
+  "quality_sessions": 113,
+  "sample_rows": 396671,
+  "entry_pins_in_sample": 8386,
+  "residual_ic": [
+    {
+      "venue": "BSE",
+      "window": "design",
+      "ic": 0.0333,
+      "icir": 0.568,
+      "days": 80,
+      "hit_rate": 0.688
+    },
+    {
+      "venue": "BSE",
+      "window": "holdout",
+      "ic": 0.0417,
+      "icir": 0.692,
+      "days": 22,
+      "hit_rate": 0.682
+    },
+    {
+      "venue": "NSE",
+      "window": "design",
+      "ic": 0.0364,
+      "icir": 0.618,
+      "days": 80,
+      "hit_rate": 0.75
+    },
+    {
+      "venue": "NSE",
+      "window": "holdout",
+      "ic": 0.0297,
+      "icir": 0.415,
+      "days": 22,
+      "hit_rate": 0.636
+    }
+  ],
+  "long_only": [
+    {
+      "book": "pins_out_raw_return",
+      "venue": "BSE",
+      "window": "design",
+      "holds": 16,
+      "gross_excess_bps": 9.2,
+      "names_replaced": 0.818,
+      "cost_bps": 34.5,
+      "net_excess_bps": -25.3
+    },
+    {
+      "book": "pins_out_raw_return",
+      "venue": "BSE",
+      "window": "holdout",
+      "holds": 5,
+      "gross_excess_bps": 17.7,
+      "names_replaced": 0.807,
+      "cost_bps": 34.1,
+      "net_excess_bps": -16.4
+    },
+    {
+      "book": "pins_out_raw_return",
+      "venue": "NSE",
+      "window": "design",
+      "holds": 16,
+      "gross_excess_bps": 13.3,
+      "names_replaced": 0.805,
+      "cost_bps": 34.0,
+      "net_excess_bps": -20.6
+    },
+    {
+      "book": "pins_out_raw_return",
+      "venue": "NSE",
+      "window": "holdout",
+      "holds": 5,
+      "gross_excess_bps": 22.8,
+      "names_replaced": 0.809,
+      "cost_bps": 34.2,
+      "net_excess_bps": -11.4
+    },
+    {
+      "book": "pins_in_raw_return",
+      "venue": "BSE",
+      "window": "design",
+      "holds": 16,
+      "gross_excess_bps": 11.8,
+      "names_replaced": 0.81,
+      "cost_bps": 34.2,
+      "net_excess_bps": -22.4
+    },
+    {
+      "book": "pins_in_raw_return",
+      "venue": "BSE",
+      "window": "holdout",
+      "holds": 5,
+      "gross_excess_bps": 17.0,
+      "names_replaced": 0.805,
+      "cost_bps": 34.0,
+      "net_excess_bps": -16.9
+    },
+    {
+      "book": "pins_in_raw_return",
+      "venue": "NSE",
+      "window": "design",
+      "holds": 16,
+      "gross_excess_bps": 14.6,
+      "names_replaced": 0.8,
+      "cost_bps": 33.8,
+      "net_excess_bps": -19.2
+    },
+    {
+      "book": "pins_in_raw_return",
+      "venue": "NSE",
+      "window": "holdout",
+      "holds": 5,
+      "gross_excess_bps": 22.9,
+      "names_replaced": 0.805,
+      "cost_bps": 34.0,
+      "net_excess_bps": -11.1
+    },
+    {
+      "book": "pins_out_size_neutral_return",
+      "venue": "BSE",
+      "window": "design",
+      "holds": 16,
+      "gross_excess_bps": 10.6,
+      "names_replaced": 0.818,
+      "cost_bps": 34.5,
+      "net_excess_bps": -23.9
+    },
+    {
+      "book": "pins_out_size_neutral_return",
+      "venue": "BSE",
+      "window": "holdout",
+      "holds": 5,
+      "gross_excess_bps": 16.2,
+      "names_replaced": 0.807,
+      "cost_bps": 34.1,
+      "net_excess_bps": -17.9
+    },
+    {
+      "book": "pins_out_size_neutral_return",
+      "venue": "NSE",
+      "window": "design",
+      "holds": 16,
+      "gross_excess_bps": 17.2,
+      "names_replaced": 0.805,
+      "cost_bps": 34.0,
+      "net_excess_bps": -16.8
+    },
+    {
+      "book": "pins_out_size_neutral_return",
+      "venue": "NSE",
+      "window": "holdout",
+      "holds": 5,
+      "gross_excess_bps": 15.2,
+      "names_replaced": 0.809,
+      "cost_bps": 34.2,
+      "net_excess_bps": -19.0
+    }
+  ],
+  "rmt": {
+    "names": 52,
+    "sessions": 84,
+    "q": 0.619,
+    "lambda_max": 11.164,
+    "lambda_plus": 3.193,
+    "eta": 2.497,
+    "participation_ratio": 27.36,
+    "signal_eigenvalues": 2,
+    "weight_on_signal_modes": 0.163,
+    "fit_window": "design, one-day residual returns"
+  }
+}

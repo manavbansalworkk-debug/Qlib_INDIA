@@ -1,0 +1,5 @@
+venue,window,ic,icir,days,hit_rate
+BSE,design,0.0333,0.568,80,0.688
+BSE,holdout,0.0417,0.692,22,0.682
+NSE,design,0.0364,0.618,80,0.75
+NSE,holdout,0.0297,0.415,22,0.636

@@ -1,0 +1,13 @@
+book,venue,window,holds,gross_excess_bps,names_replaced,cost_bps,net_excess_bps
+pins_out_raw_return,BSE,design,16,9.2,0.818,34.5,-25.3
+pins_out_raw_return,BSE,holdout,5,17.7,0.807,34.1,-16.4
+pins_out_raw_return,NSE,design,16,13.3,0.805,34.0,-20.6
+pins_out_raw_return,NSE,holdout,5,22.8,0.809,34.2,-11.4
+pins_in_raw_return,BSE,design,16,11.8,0.81,34.2,-22.4
+pins_in_raw_return,BSE,holdout,5,17.0,0.805,34.0,-16.9
+pins_in_raw_return,NSE,design,16,14.6,0.8,33.8,-19.2
+pins_in_raw_return,NSE,holdout,5,22.9,0.805,34.0,-11.1
+pins_out_size_neutral_return,BSE,design,16,10.6,0.818,34.5,-23.9
+pins_out_size_neutral_return,BSE,holdout,5,16.2,0.807,34.1,-17.9
+pins_out_size_neutral_return,NSE,design,16,17.2,0.805,34.0,-16.8
+pins_out_size_neutral_return,NSE,holdout,5,15.2,0.809,34.2,-19.0
